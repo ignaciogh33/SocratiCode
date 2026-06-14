@@ -38,6 +38,18 @@ const routes = [
     meta: { requiresGuest: true },
   },
   {
+    path: '/ejercicios',
+    name: 'Exercises',
+    component: () => import('../views/ExercisesView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/ejercicios/:id',
+    name: 'Exercise',
+    component: () => import('../views/ExerciseView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/',
   },

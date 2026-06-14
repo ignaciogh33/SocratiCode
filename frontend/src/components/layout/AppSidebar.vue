@@ -45,6 +45,14 @@
       <span v-if="!uiStore.sidebarCollapsed">{{ editorStore.editorVisible ? 'Ocultar editor' : 'Mostrar editor' }}</span>
     </button>
 
+    <button class="sidebar__exercises-link" @click="router.push('/ejercicios')" :title="uiStore.sidebarCollapsed ? 'Ejercicios' : ''">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span v-if="!uiStore.sidebarCollapsed">Ejercicios</span>
+    </button>
+
     <div ref="sessionsContainer" class="sidebar__sessions" @scroll="onSessionsScroll">
       <template v-if="!uiStore.sidebarCollapsed">
         <template v-if="chatStore.isLoadingSessions && chatStore.sessions.length === 0">
@@ -493,5 +501,32 @@ function onSessionsScroll(e) {
 
 .sidebar__footer-btn--logout:hover {
   color: var(--color-error);
+}
+
+.sidebar__exercises-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 8px 14px;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.sidebar__exercises-link:hover {
+  background-color: var(--color-surface-input);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.sidebar--collapsed .sidebar__exercises-link {
+  padding: 8px;
 }
 </style>
