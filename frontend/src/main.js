@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { MotionPlugin } from '@vueuse/motion'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/auth'
@@ -12,6 +13,7 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
+app.use(MotionPlugin)
 
 // Intentar restaurar sesión antes de montar la app
 const auth = useAuthStore()
