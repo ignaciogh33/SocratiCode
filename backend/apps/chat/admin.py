@@ -1,53 +1,5 @@
-from django.contrib import admin, messages
-from django import forms
+from django.contrib import admin
 from .models import ChatSession, Message, SystemConfig
-
-import ollama
-
-
-def _get_ollama_choices():
-    """Consulta a Ollama los modelos instalados y devuelve choices para un select.
-    
-    Returns:
-        list of tuples si hay conexión, None si Ollama no está disponible.
-    """
-    try:
-        response = ollama.list()
-        names = sorted(m.model for m in response.models)
-        return [(n, n) for n in names]
-    except Exception:
-        return None
-
-
-class SystemConfigForm(forms.ModelForm):
-    """Formulario con selectores dinámicos de modelos de Ollama."""
-
-    class Meta:
-        model = SystemConfig
-        fields = '__all__'
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        choices = _get_ollama_choices()
-        self.ollama_available = choices is not None
-
-        if choices:
-            for field_name in ('llm_model', 'moderation_model'):
-                current = self.initial.get(field_name) or self.fields[field_name].initial
-                field_choices = list(choices)
-                if current and current not in [c[0] for c in field_choices]:
-                    field_choices = [(current, f'{current}  ⚠ no disponible')] + field_choices
-                self.fields[field_name] = forms.ChoiceField(
-                    choices=field_choices,
-                    initial=current,
-                    label=self.fields[field_name].label,
-                    help_text=self.fields[field_name].help_text,
-                )
-        else:
-            no_conn_note = ' (Ollama sin conexión — introduce el nombre manualmente.)'
-            for field_name in ('llm_model', 'moderation_model'):
-                original_help = self.fields[field_name].help_text or ''
-                self.fields[field_name].help_text = original_help + no_conn_note
 
 
 class MessageInline(admin.TabularInline):
@@ -86,17 +38,15 @@ class MessageAdmin(admin.ModelAdmin):
 @admin.register(SystemConfig)
 class SystemConfigAdmin(admin.ModelAdmin):
     """Panel de configuración del sistema (singleton — una sola fila)."""
-
-    form = SystemConfigForm
-
+    # Usar el formulario por defecto; evitamos consultas dinámicas desde el admin
     fieldsets = (
         ('Moderación de contenido', {
             'fields': ('moderation_mode', 'mod_word_window'),
             'description': 'Controla qué moderación se aplica a los mensajes del chat.',
         }),
-        ('Modelos LLM (Ollama)', {
+        ('Modelos LLM (OpenRouter)', {
             'fields': ('llm_model', 'moderation_model'),
-            'description': 'Nombres de los modelos instalados en Ollama.',
+            'description': 'Nombres de los modelos en OpenRouter.',
         }),
     )
 
@@ -111,14 +61,4 @@ class SystemConfigAdmin(admin.ModelAdmin):
         obj = SystemConfig.get()
         from django.shortcuts import redirect
         return redirect(f'{obj.pk}/change/')
-
-    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
-        # Mostrar aviso solo en GET para evitar que aparezca duplicado tras guardar
-        if request.method == 'GET' and not _get_ollama_choices():
-            messages.warning(
-                request,
-                'No hay conexión con Ollama en este momento. '
-                'Puedes introducir el nombre del modelo manualmente en los campos de abajo. '
-                'Los cambios se guardarán igualmente y se aplicarán cuando Ollama vuelva a estar disponible.',
-            )
-        return super().changeform_view(request, object_id, form_url, extra_context)
+    # Nota: no mostramos avisos de conectividad desde el admin para evitar dependencias
